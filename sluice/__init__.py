@@ -26,7 +26,7 @@ from .store import Retention, Store
 from .tasks import TaskName, Tasks
 from .types import CommitResult, Durability, OutboxId, Seq, SeriesId, TimestampMs
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 
 __all__ = [
     "Bus",

@@ -3,6 +3,31 @@
 本文件记录 sluice 的显著变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.4.1] - 2026-12-30
+
+文档与 CI 基建发布（无库代码变更，运行时行为与 0.4.0 完全一致）。
+
+### 新增
+
+- **GitHub Actions CI**（`.github/workflows/ci.yml`）：
+  - test：ubuntu × py3.11/3.12/3.13 + Windows 冒烟（py3.12）；环境自检步骤显式打印
+    SQLite 版本（≥ 3.51.3 为硬门槛）
+  - typecheck：mypy strict（钉版 2.5.0，配置读自 pyproject）
+  - build：sdist + wheel，断言 wheel 携带 `py.typed`，twine 元数据校验
+  - release：`v*` tag 推送且三道验证全绿后，校验 tag 与 pyproject 版本一致、
+    重新构建、提取 CHANGELOG 对应小节、自动创建 GitHub Release 并挂上安装包
+
+### 变更
+
+- README 精简为门店页（定位 / 文档导航 / 环境 / 快速上手 / 测试基准 / 已知边界）：
+  模块表、写路径选择、错误速查、outbox 详解、设计约束、数据模型移交《使用手册》
+  与 design.md
+- pyproject 补 `readme` 字段：wheel 元数据接入 README，消除 twine 警告
+
+### 兼容性
+
+- 对 0.4.0 无任何运行时行为变化；schema 未变（v2），旧数据库打开即用
+
 ## [0.4.0] - 2026-12-30
 
 全库深度 review 收口 + 类型层约束落地：清理任务行数预算、入队指标移出锁外、迁移备份
