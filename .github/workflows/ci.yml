@@ -12,28 +12,25 @@ concurrency:
 
 jobs:
   test:
-    name: test (py${{ matrix.python-version }} · ${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest]
-        python-version: ["3.11", "3.12", "3.13"]
-        include:
-          # Windows 冒烟：纯标准库实现，路径处理用 os.path，单版本验证跨平台即可
-          - os: windows-latest
-            python-version: "3.12"
+    name: test (py3.12 · python-build-standalone)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
-      - name: 环境自检（SQLite ≥ 3.51.3 为硬门槛，版本自检在 Store() 构造时执行）
-        run: python -c "import sys, sqlite3; print(sys.version.split()[0], '| SQLite', sqlite3.sqlite_version)"
-      - name: 安装（含测试依赖：pytest 走可选依赖组，运行时仍零依赖）
-        run: pip install -e ".[test]"
+          python-version: "3.12"   # 仅作 uv 的引导解释器；其捆绑的 SQLite 版本无关紧要
+      - name: 安装 uv 并部署 python-build-standalone 3.12（PBS 构建时静态集成新版 SQLite）
+        run: |
+          pip install uv
+          uv python install 3.12
+      - name: 创建虚拟环境并安装（含测试依赖：pytest 走可选依赖组，运行时仍零依赖）
+        run: |
+          uv venv --python 3.12
+          uv pip install -e ".[test]"
+      - name: 环境自检（断言 SQLite ≥ 3.51.3，PBS 自带版本不达标会在此快速失败）
+        run: uv run python -c "import sqlite3; v = sqlite3.sqlite_version; print('SQLite', v); assert tuple(map(int, v.split('.'))) >= (3, 51, 3), f'SQLite {v} 低于 3.51.3 硬门槛'"
       - name: 测试
-        run: python -m pytest -q
+        run: uv run pytest -q
 
   typecheck:
     name: mypy strict

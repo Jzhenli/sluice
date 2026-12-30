@@ -10,8 +10,9 @@
 ### 新增
 
 - **GitHub Actions CI**（`.github/workflows/ci.yml`）：
-  - test：ubuntu × py3.11/3.12/3.13 + Windows 冒烟（py3.12）；环境自检步骤显式打印
-    SQLite 版本（≥ 3.51.3 为硬门槛）；测试依赖走可选依赖组 `.[test]`（pytest），
+  - test：ubuntu 单作业 py3.12，发行版为 python-build-standalone（PBS 构建时静态
+    集成新版 SQLite——官方 hostedtoolcache 发行版捆绑 3.46.1，低于 3.51.3 硬门槛）；
+    环境自检显式断言 SQLite 版本；测试依赖走可选依赖组 `.[test]`（pytest），
     运行时仍零依赖
   - typecheck：mypy strict（钉版 2.5.0，配置读自 pyproject）
   - build：sdist + wheel，断言 wheel 携带 `py.typed`，twine 元数据校验
