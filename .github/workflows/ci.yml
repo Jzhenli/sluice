@@ -64,3 +64,54 @@ jobs:
         run: python -c "import glob, zipfile; names = zipfile.ZipFile(glob.glob('dist/*.whl')[0]).namelist(); assert any(n.endswith('py.typed') for n in names), 'wheel 缺少 py.typed，下游类型检查将失效'; print('py.typed OK')"
       - name: 元数据校验
         run: twine check dist/*
+
+  release:
+    name: release（GitHub Release + dist 附件）
+    needs: [test, typecheck, build]
+    # 仅 tag 推送（git tag v0.4.x && git push origin v0.4.x）触发发布：
+    # 三道验证全绿 → 校验版本一致 → 构建 → 自动建 Release 并挂上安装包
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 校验 tag 与 pyproject 版本一致（防错位发版）
+        run: |
+          python - <<'EOF'
+          import os, tomllib
+          tag = os.environ["GITHUB_REF_NAME"]
+          assert tag.startswith("v"), f"tag 必须以 v 开头: {tag}"
+          pyproject_version = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          assert tag[1:] == pyproject_version, f"tag {tag} 与 pyproject {pyproject_version} 不一致"
+          print(f"版本一致: {tag} == {pyproject_version}")
+          EOF
+      - name: 构建 sdist + wheel
+        run: |
+          pip install build
+          python -m build
+      - name: 校验 wheel 携带 py.typed
+        run: python -c "import glob, zipfile; names = zipfile.ZipFile(glob.glob('dist/*.whl')[0]).namelist(); assert any(n.endswith('py.typed') for n in names), 'wheel 缺少 py.typed'; print('py.typed OK')"
+      - name: 提取 CHANGELOG 对应版本说明作为 Release notes
+        run: |
+          python - <<'EOF'
+          import os, re
+          version = os.environ["GITHUB_REF_NAME"][1:]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(rf"## \[{re.escape(version)}\][^\n]*\n(.*?)(?=\n## \[|\Z)", text, re.S)
+          assert m, f"CHANGELOG 缺少 [{version}] 小节，发版前先补全变更记录"
+          open("release_notes.md", "w", encoding="utf-8").write(m.group(1).strip())
+          print("Release notes 提取 OK")
+          EOF
+      - name: 创建 GitHub Release 并上传构建产物
+        uses: softprops/action-gh-release@v2
+        with:
+          name: sluice ${{ github.ref_name }}
+          body_path: release_notes.md
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
