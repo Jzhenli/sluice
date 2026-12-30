@@ -11,7 +11,8 @@
 
 - **GitHub Actions CI**（`.github/workflows/ci.yml`）：
   - test：ubuntu × py3.11/3.12/3.13 + Windows 冒烟（py3.12）；环境自检步骤显式打印
-    SQLite 版本（≥ 3.51.3 为硬门槛）
+    SQLite 版本（≥ 3.51.3 为硬门槛）；测试依赖走可选依赖组 `.[test]`（pytest），
+    运行时仍零依赖
   - typecheck：mypy strict（钉版 2.5.0，配置读自 pyproject）
   - build：sdist + wheel，断言 wheel 携带 `py.typed`，twine 元数据校验
   - release：`v*` tag 推送且三道验证全绿后，校验 tag 与 pyproject 版本一致、
