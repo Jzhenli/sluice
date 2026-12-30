@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 490" width="720" height="490" role="img" aria-label="sluice 架构骨架：调用方经门面层进入存储线程单写者与读线程池，最终落到 SQLite">
+  <defs>
+    <style>
+      .th { fill: #171717; font: 500 14px "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif; }
+      .ts { fill: #52525B; font: 400 12px "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif; }
+      .arr { stroke: #7A7A85; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+      .arr-brand { stroke: #02743B; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 4; fill: none; }
+      .boundary { fill: none; stroke: #B9B9C2; stroke-dasharray: 5 4; }
+      .node { fill: #F7F7F8; stroke: #C9C9D1; }
+      .node-ext { fill: #EFEFF2; stroke: #C9C9D1; }
+      .node-brand { fill: #E5FFF2; stroke: #02743B; }
+      .capsule { fill: #FFFFFF; stroke: #C9C9D1; }
+      .capsule text { fill: #52525B; font: 400 12px "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif; }
+    </style>
+    <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#7A7A85"/>
+    </marker>
+    <marker id="ahb" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#02743B"/>
+    </marker>
+  </defs>
+
+  <!-- 调用方 -->
+  <g>
+    <rect class="node-ext" x="90" y="28" width="150" height="44" rx="22"/>
+    <text class="th" x="165" y="55" text-anchor="middle">事件循环线程</text>
+  </g>
+  <g>
+    <rect class="node-ext" x="480" y="28" width="150" height="44" rx="22"/>
+    <text class="th" x="555" y="55" text-anchor="middle">采集 / 工作线程</text>
+  </g>
+
+  <!-- 门面层边界 -->
+  <rect class="boundary" x="40" y="104" width="640" height="112" rx="12"/>
+  <text class="ts" x="64" y="126">门面层 · asyncio 为主</text>
+  <g>
+    <rect class="node" x="64" y="134" width="132" height="64" rx="8"/>
+    <text class="th" x="130" y="162" text-anchor="middle">Bus</text>
+    <text class="ts" x="130" y="182" text-anchor="middle">内存扇出</text>
+  </g>
+  <g>
+    <rect class="node" x="216" y="134" width="132" height="64" rx="8"/>
+    <text class="th" x="282" y="162" text-anchor="middle">DurableLog</text>
+    <text class="ts" x="282" y="182" text-anchor="middle">位点消费</text>
+  </g>
+  <g>
+    <rect class="node" x="368" y="134" width="132" height="64" rx="8"/>
+    <text class="th" x="434" y="162" text-anchor="middle">Kv</text>
+    <text class="ts" x="434" y="182" text-anchor="middle">镜像 KV</text>
+  </g>
+  <g>
+    <rect class="node-brand" x="520" y="134" width="132" height="64" rx="8"/>
+    <text class="th" x="586" y="162" text-anchor="middle" fill="#004D26">Store</text>
+    <text class="ts" x="586" y="182" text-anchor="middle" fill="#004D26">唯一写入口</text>
+  </g>
+
+  <!-- 读线程池 -->
+  <g>
+    <rect class="node" x="64" y="252" width="180" height="76" rx="8"/>
+    <text class="th" x="154" y="284" text-anchor="middle">读线程池</text>
+    <text class="ts" x="154" y="306" text-anchor="middle">只读连接 · 短事务</text>
+  </g>
+
+  <!-- 存储线程边界 -->
+  <rect class="boundary" x="300" y="244" width="380" height="84" rx="12"/>
+  <text class="th" x="324" y="272">存储线程（单写者）</text>
+  <text class="ts" x="324" y="296">攒批 100ms/500 条 · FULL 插队 · checkpoint</text>
+
+  <!-- SQLite -->
+  <g>
+    <rect class="node-ext" x="380" y="380" width="220" height="52" rx="8"/>
+    <text class="th" x="490" y="402" text-anchor="middle">SQLite（WAL）</text>
+    <text class="ts" x="490" y="422" text-anchor="middle">单写者 · 按天分表</text>
+  </g>
+
+  <!-- 连接线 -->
+  <path class="arr" d="M165 72 L165 104" marker-end="url(#ah)"/>
+  <path class="arr" d="M555 72 L555 104" marker-end="url(#ah)"/>
+  <path class="arr-brand" d="M586 198 L586 244" marker-end="url(#ahb)"/>
+  <path class="arr-brand" d="M490 328 L490 380" marker-end="url(#ahb)"/>
+  <path class="arr" d="M120 216 L150 252" marker-end="url(#ah)"/>
+  <path class="arr" d="M154 328 L154 406 L380 406" marker-end="url(#ah)"/>
+
+  <!-- 连接线标签 -->
+  <g class="capsule">
+    <rect x="448" y="76" width="92" height="20" rx="8"/>
+    <text x="494" y="90" text-anchor="middle">offer / read_sync</text>
+  </g>
+  <g class="capsule">
+    <rect x="490" y="212" width="82" height="20" rx="8"/>
+    <text x="531" y="226" text-anchor="middle">写 op 入队</text>
+  </g>
+  <g class="capsule">
+    <rect x="500" y="346" width="76" height="20" rx="8"/>
+    <text x="538" y="360" text-anchor="middle">单连接事务</text>
+  </g>
+  <g class="capsule">
+    <rect x="158" y="224" width="78" height="20" rx="8"/>
+    <text x="197" y="238" text-anchor="middle">await read</text>
+  </g>
+  <g class="capsule">
+    <rect x="198" y="384" width="66" height="20" rx="8"/>
+    <text x="231" y="398" text-anchor="middle">只读连接</text>
+  </g>
+
+  <!-- 图例 -->
+  <g>
+    <path class="arr-brand" d="M64 452 L100 452"/>
+    <text class="ts" x="108" y="456">写主路径</text>
+    <path class="arr" d="M200 452 L240 452"/>
+    <text class="ts" x="248" y="456">读 / 依赖</text>
+    <rect class="boundary" x="360" y="444" width="28" height="14" rx="4"/>
+    <text class="ts" x="396" y="456">边界容器</text>
+  </g>
+</svg>

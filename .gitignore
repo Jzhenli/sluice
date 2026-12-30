@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# 测试与工具缓存
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 本地运行产物
+*.db
+*.db-wal
+*.db-shm
+.screenshots/
+
+# IDE / 虚拟环境
+.venv/
+venv/
+.idea/
+.vscode/
+.trae/
