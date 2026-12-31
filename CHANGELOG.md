@@ -3,6 +3,14 @@
 本文件记录 sluice 的显著变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+
+- **Apache-2.0 许可证**：补 LICENSE 文件（Copyright 2026 Jzhenli）与包元数据
+  （`License-Expression: Apache-2.0` + `License-File`，PEP 639 SPDX 表达式，
+  build-system 升级 setuptools>=77）；PyPI 页面将在下个版本展示许可证徽章
+
 ## [0.4.4] - 2026-12-31
 
 文档英文化发布（无库代码变更，schema 未变）。
