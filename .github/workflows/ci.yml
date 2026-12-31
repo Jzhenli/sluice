@@ -24,10 +24,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"   # 仅作 uv 的引导解释器；其捆绑的 SQLite 版本无关紧要
-      - name: 安装 uv 并创建环境（uv venv 自动按需下载 PBS 3.12，构建时静态集成新版 SQLite）
+      - name: 安装 uv 并创建环境（only-managed 强制 PBS 托管解释器，防回退到 runner 系统自带 3.12）
         run: |
           pip install uv
-          uv venv --python 3.12
+          uv venv --python 3.12 --python-preference only-managed
           uv pip install -e ".[test]"
       - name: 环境自检（断言 SQLite ≥ 3.51.3，PBS 自带版本不达标会在此快速失败）
         run: uv run python -c "import sqlite3; v = sqlite3.sqlite_version; print('SQLite', v); assert tuple(map(int, v.split('.'))) >= (3, 51, 3), f'SQLite {v} 低于 3.51.3 硬门槛'"
