@@ -13,7 +13,7 @@ Four facades: **Bus** (in-memory fan-out) / **Store** (single-writer persistence
 
 ## Requirements
 
-- Python >= 3.12 (3.13+ recommended); SQLite >= 3.51.3 (or backports 3.44.6 / 3.50.7 — the withdrawn 3.52.0 is rejected). `Store()` fails fast with `SqliteVersionError` on older SQLite; pass `allow_old_sqlite=True` for the single-connection degraded mode.
+- Python >= 3.12 (3.13+ recommended); SQLite >= 3.51.3 (or backports 3.44.6 / 3.50.7 - the withdrawn 3.52.0 is rejected). `Store()` fails fast with `SqliteVersionError` on older SQLite; pass `allow_old_sqlite=True` for the single-connection degraded mode.
 - Install: `pip install sluicegate`, or `pip install -e .` from a clone.
 
 ## Quick start
@@ -43,8 +43,8 @@ asyncio.run(main())
 ```
 
 - **Writes**: `store.offer()` for high-frequency telemetry (non-blocking, `False` on a full queue), `commit()` when you need confirmation. `NORMAL` for telemetry, `FULL` for commands/config/offsets; avoid per-item `commit()` in hot loops.
-- **Threading in one line**: the event loop never touches SQLite — reads go through a read-only thread pool, writes through the single-writer store thread; non-loop threads may only use `offer()`, `read_sync()` and other sync APIs.
-- **Domain types**: `SeriesId` / `TimestampMs` are zero-cost `NewType`s — misaligned arguments fail in your IDE / mypy.
+- **Threading in one line**: the event loop never touches SQLite - reads go through a read-only thread pool, writes through the single-writer store thread; non-loop threads may only use `offer()`, `read_sync()` and other sync APIs.
+- **Domain types**: `SeriesId` / `TimestampMs` are zero-cost `NewType`s - misaligned arguments fail in your IDE / mypy.
 
 ## Tests & benchmarks
 
