@@ -3,13 +3,31 @@
 本文件记录 sluice 的显著变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [0.4.2] - 2026-12-31
+
+Python 版本要求提升 + CI 基建优化（无库代码变更，schema 未变）。
 
 ### 变更
 
 - **Python 版本要求提升**：`requires-python` 由 ≥ 3.11 提升至 **≥ 3.12（推荐 3.13+）**——
   CI 与开发环境标定基于 python-build-standalone 3.12；pyproject 的 mypy
   `python_version` 目标同步调整为 3.12
+- CI 基建优化：release 复用 build 产物（workflow artifact 交接，不重复构建）、
+  workflow token 收敛为最小权限（默认只读，仅 release 可写）、步骤名统一英文、
+  新增 `workflow_dispatch` 手动触发
+
+### 修复
+
+- 测试：TTL 存活断言与虚拟时钟偏移抗 CI fsync 抖动（`test_kv_sweep_cleans_mirror`
+  在 CI 上概率性失败——TTL 50ms 小于一次 FULL 提交端到端延迟；TTL 放大至 2s、
+  偏移放大至 3s，同款竞态 `test_kv_ttl_expiry_lazy` 一并修复）。仅测试变更，
+  库代码零改动
+
+### 兼容性
+
+- **3.11 用户安装 0.4.2 会被 `requires-python` 自动挡下**（保留在 0.4.1 即可，两者
+  库代码行为一致）；3.12+ 用户无感
+- schema 未变（v2），旧数据库打开即用
 
 ## [0.4.1] - 2026-12-30
 
