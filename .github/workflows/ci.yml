@@ -124,3 +124,23 @@ jobs:
           files: |
             dist/*.whl
             dist/*.tar.gz
+
+  publish:
+    name: publish (PyPI)
+    needs: [test, typecheck, build]
+    # Tag-only PyPI publish via trusted publishing (OIDC, no API token):
+    # requires a pending/registered publisher on PyPI for the project
+    # `sluicegate` bound to this repo + workflow (ci.yml).
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # PyPI trusted publishing (OIDC)
+      actions: read     # download artifacts of this run
+    steps:
+      - name: Download dist artifacts (already verified by the build job)
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
