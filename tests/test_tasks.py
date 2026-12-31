@@ -216,11 +216,12 @@ def test_kv_sweep_cleans_mirror(db):
         kv = Kv(store)
         seen = []
         kv.on_change(lambda c: seen.append(c))
-        await kv.set("ns", "k", 1, ttl_ms=50)
+        await kv.set("ns", "k", 1, ttl_ms=2000)
         assert kv.get("ns", "k") == 1
         assert kv.stats()["items"] == 1
-        # 虚拟时钟代替 sleep：TTL/过期边界确定性测试
-        _util.set_clock_offset_ms(100)
+        # 虚拟时钟代替 sleep：偏移量必须大于 TTL（保证跨过 expire_at），
+        # TTL 本身要远大于真实提交延迟（存活断言不受 CI fsync 抖动影响）
+        _util.set_clock_offset_ms(3000)
         try:
             assert kv.get("ns", "k", MISSING) is MISSING  # 惰性过期
             assert await Tasks(store).kv_sweep() == 1

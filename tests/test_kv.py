@@ -53,10 +53,16 @@ def test_kv_ttl_expiry_lazy(db):
     async def main():
         store = Store(db)
         kv = Kv(store)
-        await kv.set("ns", "k", 1, ttl_ms=50)
+        await kv.set("ns", "k", 1, ttl_ms=2000)
         assert kv.get("ns", "k") == 1
-        await asyncio.sleep(0.08)
-        assert kv.get("ns", "k", MISSING) is MISSING
+        # 虚拟时钟跨过 expire_at（偏移 > TTL），代替真实 sleep——
+        # TTL 远大于提交延迟，存活断言不受 CI fsync 抖动影响
+        from sluice import _util
+        _util.set_clock_offset_ms(3000)
+        try:
+            assert kv.get("ns", "k", MISSING) is MISSING
+        finally:
+            _util.set_clock_offset_ms(0)
         await store.close()
 
     run(main())
