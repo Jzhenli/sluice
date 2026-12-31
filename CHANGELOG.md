@@ -17,7 +17,9 @@
   - typecheck：mypy strict（钉版 2.5.0，配置读自 pyproject）
   - build：sdist + wheel，断言 wheel 携带 `py.typed`，twine 元数据校验
   - release：`v*` tag 推送且三道验证全绿后，校验 tag 与 pyproject 版本一致、
-    重新构建、提取 CHANGELOG 对应小节、自动创建 GitHub Release 并挂上安装包
+    复用 build 产物（workflow artifact 交接，不重复构建）、提取 CHANGELOG 对应
+    小节、自动创建 GitHub Release 并挂上安装包；workflow token 收敛为最小权限
+    （默认只读，仅 release 可写）
 
 ### 变更
 
