@@ -3,6 +3,14 @@
 本文件记录 sluice 的显著变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 变更
+
+- **Python 版本要求提升**：`requires-python` 由 ≥ 3.11 提升至 **≥ 3.12（推荐 3.13+）**——
+  CI 与开发环境标定基于 python-build-standalone 3.12；pyproject 的 mypy
+  `python_version` 目标同步调整为 3.12
+
 ## [0.4.1] - 2026-12-30
 
 文档与 CI 基建发布（无库代码变更，运行时行为与 0.4.0 完全一致）。
