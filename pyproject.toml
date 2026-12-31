@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sluicegate"
 version = "0.4.3"
-description = "嵌入式网关的「总线 + 存储」基础库（纯标准库）"
+description = "Bus + storage foundation for embedded gateways (pure standard library)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []

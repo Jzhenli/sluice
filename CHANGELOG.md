@@ -3,6 +3,14 @@
 本文件记录 sluice 的显著变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 变更
+
+- README 与包描述英文化：PyPI 项目页（pypi.org/project/sluicegate）内容全部为英文
+  且精简（快速上手 / 线程模型 / 已知边界）；中文细节文档保留在 docs/（使用手册 /
+  design.md），README 收敛为英文门店页
+
 ## [0.4.3] - 2026-12-31
 
 PyPI 首发布：发布名定为 `sluicegate`（import 名不变）。无库代码变更，schema 未变。
