@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sluice"
+name = "sluicegate"
 version = "0.4.2"
 description = "嵌入式网关的「总线 + 存储」基础库（纯标准库）"
 readme = "README.md"

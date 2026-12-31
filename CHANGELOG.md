@@ -3,6 +3,14 @@
 本文件记录 sluice 的显著变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 变更
+
+- **PyPI 发布名定为 `sluicegate`**（PyPI 上的 `sluice` 已被 2015 年的既有项目占用）：
+  `pip install sluicegate`，**import 名保持 `sluice` 不变**（`from sluice import …`
+  照旧），GitHub 仓库名不变；wheel 文件名随之变为 `sluicegate-*.whl`
+
 ## [0.4.2] - 2026-12-31
 
 Python 版本要求提升 + CI 基建优化（无库代码变更，schema 未变）。
